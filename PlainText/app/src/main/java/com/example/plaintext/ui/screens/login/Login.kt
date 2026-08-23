@@ -45,6 +45,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.ViewModel
 import coil.ImageLoader
 import coil.compose.AsyncImage
 import coil.decode.GifDecoder
@@ -61,6 +62,13 @@ data class LoginState(
     val checkCredentials: (login: String, password: String) -> Boolean,
 )
 
+data class LoginViewState(
+    val login: String = "",
+    val password: String = "",
+    val saveLogin: Boolean = false,
+    val buttonEnabled: Boolean = false
+)
+
 
 /*
  * Tela principal
@@ -70,8 +78,11 @@ data class LoginState(
 fun Login_screen(
     navigateToSettings: () -> Unit,
     navigateToList: () -> Unit,
-    viewModel: PreferencesViewModel = hiltViewModel()
+    viewModel: LoginViewModel = hiltViewModel()
 ) {
+
+    val state = viewModel.loginState
+
     Scaffold(
         topBar = {
             TopBarComponent(
@@ -81,6 +92,10 @@ fun Login_screen(
     ) { innerPadding ->
 
         LoginContent(
+            state = state,
+            onLoginChange = viewModel::updateLogin,
+            onPasswordChange = viewModel::updatePassword,
+            onSaveLoginChange = viewModel::updateSaveLogin,
             modifier = Modifier.padding(innerPadding)
         )
     }
@@ -93,6 +108,10 @@ fun Login_screen(
 
 @Composable
 fun LoginContent(
+    state: LoginViewState,
+    onLoginChange: (String) -> Unit,
+    onPasswordChange: (String) -> Unit,
+    onSaveLoginChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -118,17 +137,29 @@ fun LoginContent(
             modifier = Modifier.height(16.dp)
         )
 
-        InputBox("Login:")
-        InputBox("Senha:")
+        InputBox(
+            label = "Login:",
+            value = state.login,
+            onValueChange = onLoginChange
+        )
+        InputBox(
+            label = "Senha:",
+            value = state.password,
+            onValueChange = onPasswordChange
+        )
 
-        CheckBoxInput()
+        CheckBoxInput(
+            checked = state.saveLogin,
+            onCheckedChange = onSaveLoginChange
+        )
 
         Spacer(
             modifier = Modifier.height(16.dp)
         )
 
         Button(
-            onClick = {}
+            onClick = {},
+            enabled = state.buttonEnabled
         ) {
             Icon(
                 imageVector = Icons.Default.Send,
@@ -183,11 +214,11 @@ fun LoginHeader() {
 @Composable
 fun InputBox(
     label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var textoInput by rememberSaveable {
-        mutableStateOf("")
-    }
+
 
     Row(
         modifier = modifier
@@ -207,10 +238,8 @@ fun InputBox(
         )
 
         OutlinedTextField(
-            value = textoInput,
-            onValueChange = {
-                textoInput = it
-            },
+            value = value,
+            onValueChange = onValueChange,
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             colors = OutlinedTextFieldDefaults.colors(
@@ -230,25 +259,22 @@ fun InputBox(
  */
 
 @Composable
-fun CheckBoxInput() {
-    var estaMarcado by remember {
-        mutableStateOf(false)
-    }
-
+fun CheckBoxInput(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
     Row(
         modifier = Modifier
             .widthIn(max = 280.dp)
             .clickable {
-                estaMarcado = !estaMarcado
+                onCheckedChange(!checked)
             },
         verticalAlignment = Alignment.CenterVertically
     ) {
 
         Checkbox(
-            checked = estaMarcado,
-            onCheckedChange = {
-                estaMarcado = it
-            }
+            checked = checked,
+            onCheckedChange = onCheckedChange
         )
 
         Spacer(
@@ -262,6 +288,23 @@ fun CheckBoxInput() {
     }
 }
 
+class LoginViewModel : ViewModel() {
+
+    var loginState by mutableStateOf(LoginViewState())
+        private set
+
+    fun updateLogin(login: String) {
+        loginState = loginState.copy(login = login)
+    }
+
+    fun updatePassword(password: String) {
+        loginState = loginState.copy(password = password)
+    }
+
+    fun updateSaveLogin(save: Boolean) {
+        loginState = loginState.copy(saveLogin = save)
+    }
+}
 
 /*
  * GIF
@@ -424,6 +467,10 @@ fun PreviewUI() {
         ) { innerPadding ->
 
             LoginContent(
+                state = LoginViewState(),
+                onLoginChange = {},
+                onPasswordChange = {},
+                onSaveLoginChange = {},
                 modifier = Modifier.padding(innerPadding)
             )
         }
