@@ -46,7 +46,31 @@ import com.example.plaintext.data.model.PasswordInfo
 
 @Composable
 fun ListView(
-) {}
+    navigateToAdd: () -> Unit,
+    navigateToEdit: (password: PasswordInfo) -> Unit,
+    viewModel: ListViewModel = hiltViewModel()
+) {
+    val listState = viewModel.listViewState
+
+    Scaffold(
+        topBar = {
+            TopBarComponent()
+        },
+        floatingActionButton = {
+            AddButton(
+                onClick = navigateToAdd
+            )
+        }
+    ){ innerPadding ->
+        ListItemContent(
+            modifier = Modifier.padding(innerPadding),
+            listState = listState,
+            navigateToEdit = navigateToEdit
+        )
+
+    }
+
+}
 
 @Composable
 fun AddButton(onClick: () -> Unit) {
@@ -134,3 +158,65 @@ fun ListItem(
     }
 }
 
+
+@Preview(
+    name = "Lista de Senhas",
+    showBackground = true
+)
+@Composable
+fun ListViewPreview() {
+
+    val fakeState = ListViewState(
+        passwordList = listOf(
+            PasswordInfo(
+                id = 1,
+                name = "Google",
+                login = "isabele@gmail.com",
+                password = "123456",
+                notes = "Conta principal"
+            ),
+            PasswordInfo(
+                id = 2,
+                name = "GitHub",
+                login = "IsabeleMartinsV8",
+                password = "git123",
+                notes = "Conta de desenvolvimento"
+            ),
+            PasswordInfo(
+                id = 3,
+                name = "Instagram",
+                login = "isabele123",
+                password = "insta123",
+                notes = "Conta pessoal"
+            ),
+            PasswordInfo(
+                id = 4,
+                name = "Netflix",
+                login = "isabele@email.com",
+                password = "netflix123",
+                notes = "Streaming"
+            )
+        ),
+        isCollected = true
+    )
+
+    MaterialTheme {
+        Scaffold(
+            topBar = {
+                TopBarComponent()
+            },
+            floatingActionButton = {
+                AddButton(
+                    onClick = {}
+                )
+            }
+        ) { innerPadding ->
+
+            ListItemContent(
+                modifier = Modifier.padding(innerPadding),
+                listState = fakeState,
+                navigateToEdit = {}
+            )
+        }
+    }
+}

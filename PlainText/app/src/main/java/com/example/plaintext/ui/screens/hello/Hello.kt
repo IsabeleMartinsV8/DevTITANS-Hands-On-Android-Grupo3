@@ -123,39 +123,18 @@ class ListViewModel @Inject constructor(
     }
 }
 
+
 @Composable
-fun Hello_screen(modifier: Modifier, viewModel: ListViewModel = hiltViewModel()) {
-    val listViewState: listViewState = viewModel.listState
+fun Hello_screen(
+    modifier: Modifier,
+    viewModel: ListViewModel = hiltViewModel()
+) {
+    val state = viewModel.listState
 
-    Box(
-        modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center
-    ) {
-        if (listViewState.listState.size == 0) {
-            Text("Carregando...", fontSize = 20.sp)
-        } else {
-            Column() {
-                Text(
-                    text = "Total de itens: ${listViewState.size}",
-                    fontSize = 20.sp,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(Color.Red)
-                        .padding(16.dp)
-                )
-                LazyColumn {
-                    items(listViewState.listState.size) { index ->
-                        Text(
-                            text = listViewState.listState[index],
-                            fontSize = 20.sp,
-                            modifier = Modifier.padding(16.dp).fillMaxWidth()
-                        )
-                    }
-                }
-
-            }
-
-        }
-    }
+    HelloContent(
+        modifier = modifier,
+        state = state
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -163,6 +142,73 @@ fun Hello_screen(modifier: Modifier, viewModel: ListViewModel = hiltViewModel())
 fun Hello_screen(args: Screen.Hello) {
     Scaffold { padding ->
         Hello_screen(Modifier.padding(padding))
+    }
+}
+
+
+@Composable
+fun HelloContent(
+    modifier: Modifier = Modifier,
+    state: listViewState
+) {
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        if (state.listState.isEmpty()) {
+            Text(
+                text = "Carregando...",
+                fontSize = 20.sp
+            )
+        } else {
+            Column {
+                Text(
+                    text = "Total de itens: ${state.size}",
+                    fontSize = 20.sp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color.Red)
+                        .padding(16.dp)
+                )
+
+                LazyColumn {
+                    items(state.listState.size) { index ->
+                        Text(
+                            text = state.listState[index],
+                            fontSize = 20.sp,
+                            modifier = Modifier
+                                .padding(16.dp)
+                                .fillMaxWidth()
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Preview(
+    name = "Hello - Lista carregada",
+    showBackground = true
+)
+@Composable
+fun HelloScreenPreview() {
+    PlainTextTheme(
+        darkTheme = false,
+        dynamicColor = false
+    ) {
+        HelloContent(
+            state = listViewState(
+                listState = listOf(
+                    "devtitans #1",
+                    "devtitans #2",
+                    "devtitans #3",
+                    "devtitans #4",
+                    "devtitans #5"
+                ),
+                size = 5
+            )
+        )
     }
 }
 
