@@ -25,7 +25,9 @@ import kotlin.reflect.typeOf
 
 @Composable
 fun PlainTextApp(
-    appState: JetcasterAppState = rememberJetcasterAppState()
+    appState: JetcasterAppState = rememberJetcasterAppState(),
+    preferencesViewModel: PreferencesViewModel = hiltViewModel()
+
 ) {
     NavHost(
         navController = appState.navController,
@@ -39,14 +41,21 @@ fun PlainTextApp(
         composable<Screen.Login>{
             Login_screen(
                 navigateToSettings = appState::navegateToPreferences,
-                navigateToList = {}
+                navigateToList = appState::navegateToList,
+                preferencesViewModel = preferencesViewModel
+
             )
         }
 
         composable<Screen.Preferences> {
             SettingsScreen(
-                navController = appState.navController
+                navController = appState.navController,
+                viewModel = preferencesViewModel
             )
+        }
+
+        composable<Screen.List> {
+            // seu composable da tela de lista
         }
 
         composable<Screen.EditList>(

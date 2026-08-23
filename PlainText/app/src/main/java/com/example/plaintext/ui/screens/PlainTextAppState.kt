@@ -74,6 +74,10 @@ class JetcasterAppState(
         navController.navigate(Screen.Preferences)
     }
 
+    fun navegateToList(){
+        navController.navigate(Screen.List)
+    }
+
 }
 
 /**

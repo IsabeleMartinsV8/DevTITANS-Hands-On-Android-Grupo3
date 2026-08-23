@@ -52,6 +52,7 @@ import coil.decode.GifDecoder
 import coil.decode.ImageDecoderDecoder
 import com.example.plaintext.R
 import com.example.plaintext.ui.viewmodel.PreferencesViewModel
+import android.widget.Toast
 
 
 data class LoginState(
@@ -78,10 +79,12 @@ data class LoginViewState(
 fun Login_screen(
     navigateToSettings: () -> Unit,
     navigateToList: () -> Unit,
+    preferencesViewModel: PreferencesViewModel,
     viewModel: LoginViewModel = hiltViewModel()
 ) {
 
     val state = viewModel.loginState
+    val context = LocalContext.current
 
     Scaffold(
         topBar = {
@@ -96,6 +99,23 @@ fun Login_screen(
             onLoginChange = viewModel::updateLogin,
             onPasswordChange = viewModel::updatePassword,
             onSaveLoginChange = viewModel::updateSaveLogin,
+            onSubmit = {
+                val credentialsValid =
+                    preferencesViewModel.checkCredentials(
+                        state.login,
+                        state.password
+                    )
+
+                if (credentialsValid) {
+                    navigateToList()
+                } else {
+                    Toast.makeText(
+                        context,
+                        "Login/Senha invalidos",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            },
             modifier = Modifier.padding(innerPadding)
         )
     }
@@ -112,6 +132,7 @@ fun LoginContent(
     onLoginChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onSaveLoginChange: (Boolean) -> Unit,
+    onSubmit: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -158,7 +179,7 @@ fun LoginContent(
         )
 
         Button(
-            onClick = {},
+            onClick = onSubmit,
             enabled = state.buttonEnabled
         ) {
             Icon(
@@ -294,11 +315,16 @@ class LoginViewModel : ViewModel() {
         private set
 
     fun updateLogin(login: String) {
-        loginState = loginState.copy(login = login)
+        loginState = loginState.copy(login = login,
+        buttonEnabled = login.isNotBlank() &&
+                loginState.password.isNotBlank())
     }
 
     fun updatePassword(password: String) {
-        loginState = loginState.copy(password = password)
+        loginState = loginState.copy(password = password,
+            buttonEnabled = loginState.login.isNotBlank() &&
+                    password.isNotBlank()
+        )
     }
 
     fun updateSaveLogin(save: Boolean) {
@@ -470,6 +496,7 @@ fun PreviewUI() {
                 onLoginChange = {},
                 onPasswordChange = {},
                 onSaveLoginChange = {},
+                onSubmit = {},
                 modifier = Modifier.padding(innerPadding)
             )
         }
