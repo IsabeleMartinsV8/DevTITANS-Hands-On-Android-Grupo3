@@ -24,22 +24,41 @@ import com.example.plaintext.ui.screens.util.PreferenceItem
 import com.example.plaintext.ui.viewmodel.PreferencesState
 import com.example.plaintext.ui.viewmodel.PreferencesViewModel
 import kotlinx.coroutines.delay
+import com.example.plaintext.ui.theme.PlainTextTheme
+
+
 
 @Composable
-fun SettingsScreen(navController: NavHostController?,
-                   viewModel: PreferencesViewModel = hiltViewModel()
+fun SettingsScreen(
+    navController: NavHostController?,
+    viewModel: PreferencesViewModel = hiltViewModel()
 ){
+    val state = viewModel.preferencesState
     Scaffold(
         topBar = {
             TopBarComponent()
         }
     ){ padding ->
-        SettingsContent(modifier = Modifier.padding(padding), viewModel)
+        SettingsContent(
+            state = state,
+            onLoginChange = viewModel::updateLogin,
+            onPasswordChange = viewModel::updatePassword,
+            onPreencherChange = viewModel::updatePreencher,
+            modifier = Modifier.padding(padding)
+        )
     }
 }
 
 @Composable
-fun SettingsContent(modifier: Modifier = Modifier, viewModel: PreferencesViewModel) {
+fun SettingsContent(
+    state: PreferencesState,
+    onLoginChange: (String) -> Unit,
+    onPasswordChange: (String) -> Unit,
+    onPreencherChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier
+) {
+
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -49,19 +68,19 @@ fun SettingsContent(modifier: Modifier = Modifier, viewModel: PreferencesViewMod
         PreferenceInput(
             title = "Preencher Login",
             label = "Login",
-            fieldValue = "",
+            fieldValue = state.login,
             summary = "Preencher login na tela inicial"
         ){
-            // função para alterar o login
+            onLoginChange(it)
         }
 
         PreferenceInput(
             title = "Setar Senha",
             label = "Label",
-            fieldValue = "",
+            fieldValue = state.password,
             summary = "Senha para entrar no sistema"
         ){
-            // função para alterar a senha
+            onPasswordChange(it)
         }
 
         PreferenceItem(
@@ -69,12 +88,14 @@ fun SettingsContent(modifier: Modifier = Modifier, viewModel: PreferencesViewMod
             summary = "Preencher login na tela inicial",
             onClick = {
                 // deve alterar o estado que representa se o switch está ligado ou não
+                onPreencherChange(!state.preencher)
             },
             control = {
                 Switch(
-                    checked = false, // deve ler o estado que representa se o switch está ligado ou não
+                    checked = state.preencher, // deve ler o estado que representa se o switch está ligado ou não
                     onCheckedChange = {
                         // deve alterar o estado que representa se o switch está ligado ou não
+                        onPreencherChange
                     }
                 )
             }
@@ -82,8 +103,33 @@ fun SettingsContent(modifier: Modifier = Modifier, viewModel: PreferencesViewMod
     }
 }
 
-@Preview(showBackground = true)
+@Preview(
+    name = "Tela de Preferências",
+    showBackground = true
+)
 @Composable
 fun SettingsScreenPreview() {
-    SettingsScreen(null)
+    PlainTextTheme (
+        darkTheme = true,
+        dynamicColor = false
+    ){
+        Scaffold(
+            topBar = {
+                TopBarComponent()
+            }
+        ) { padding ->
+
+            SettingsContent(
+                state = PreferencesState(
+                    login = "devtitans",
+                    password = "123",
+                    preencher = true
+                ),
+                onLoginChange = {},
+                onPasswordChange = {},
+                onPreencherChange = {},
+                modifier = Modifier.padding(padding)
+            )
+        }
+    }
 }
