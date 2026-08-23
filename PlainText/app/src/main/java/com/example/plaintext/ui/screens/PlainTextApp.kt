@@ -38,10 +38,17 @@ fun PlainTextApp(
         }
         composable<Screen.Login>{
             Login_screen(
-                navigateToSettings = {},
+                navigateToSettings = appState::navegateToPreferences,
                 navigateToList = {}
             )
         }
+
+        composable<Screen.Preferences> {
+            SettingsScreen(
+                navController = appState.navController
+            )
+        }
+
         composable<Screen.EditList>(
             typeMap = mapOf(typeOf<PasswordInfo>() to parcelableType<PasswordInfo>())
         ) {

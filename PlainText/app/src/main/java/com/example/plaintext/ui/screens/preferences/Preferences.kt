@@ -95,7 +95,7 @@ fun SettingsContent(
                     checked = state.preencher, // deve ler o estado que representa se o switch está ligado ou não
                     onCheckedChange = {
                         // deve alterar o estado que representa se o switch está ligado ou não
-                        onPreencherChange
+                        onPreencherChange(it)
                     }
                 )
             }

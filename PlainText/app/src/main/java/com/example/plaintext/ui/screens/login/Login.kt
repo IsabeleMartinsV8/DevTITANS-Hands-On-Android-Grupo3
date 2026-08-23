@@ -367,8 +367,7 @@ fun TopBarComponent(
         },
         actions = {
             if (
-                navigateToSettings != null &&
-                navigateToSensores != null
+                navigateToSettings != null
             ) {
                 IconButton(
                     onClick = {
