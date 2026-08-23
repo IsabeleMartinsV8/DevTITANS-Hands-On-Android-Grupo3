@@ -28,18 +28,45 @@ data class ListViewState(
 
 //Utilize o passwordBDStore para obter a lista de senhas e salva-las
 @HiltViewModel
-open class ListViewModel @Inject constructor () : ViewModel() {
-    var listViewState by mutableStateOf(ListViewState(passwordList = emptyList()))
+open class ListViewModel @Inject constructor (
+    private val passwordDBStore: PasswordDBStore
+) : ViewModel() {
+
+    var listViewState by mutableStateOf(
+        ListViewState(
+            passwordList = emptyList(),
+            isCollected = false
+
+        )
+    )
         private set
 
-    init{
+    init {
         viewModelScope.launch {
-                //execute o metodo getList() do passwordDBStore e colete o resultado
+            //execute o metodo getList() do passwordDBStore e colete o resultado
+            passwordDBStore.getList().collect { passwords ->
+
+                val passwordInfoList = passwords.map { password ->
+                    PasswordInfo(
+                        id = password.id,
+                        name = password.name,
+                        login = password.login,
+                        password = password.password,
+                        notes = password.notes
+                    )
+                }
+
+                listViewState = listViewState.copy(
+                    passwordList = passwordInfoList,
+                    isCollected = true
+                )
             }
         }
-
+    }
 
     fun savePassword(password: PasswordInfo){
-
+        viewModelScope.launch {
+            passwordDBStore.save(password)
+        }
     }
 }

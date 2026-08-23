@@ -19,7 +19,20 @@ import kotlin.reflect.KProperty
 @Immutable
 data class Password(
     @PrimaryKey
-    @ColumnInfo(name = "id") val id: Int,
+    @ColumnInfo(name = "id")
+    val id: Int,
+
+    @ColumnInfo(name = "name")
+    val name: String,
+
+    @ColumnInfo(name = "login")
+    val login: String,
+
+    @ColumnInfo(name = "password")
+    val password: String,
+
+    @ColumnInfo(name = "notes")
+    val notes: String? = null
 )
 
 @Serializable
@@ -29,10 +42,14 @@ data class PasswordInfo(
     val name: String,
     val login: String,
     val password: String,
-    val notes: String,
+    val notes: String? = null
 ) : Parcelable {
     operator fun getValue(nothing: Nothing?, property: KProperty<*>): Password =
         Password(
             id = id,
+            name = name,
+            login = login,
+            password = password,
+            notes = notes
         )
     }
