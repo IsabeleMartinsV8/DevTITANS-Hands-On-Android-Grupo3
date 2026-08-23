@@ -18,9 +18,9 @@ import kotlin.reflect.KProperty
 )
 @Immutable
 data class Password(
-    @PrimaryKey
+    @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "id")
-    val id: Int,
+    val id: Int = 0,
 
     @ColumnInfo(name = "name")
     val name: String,

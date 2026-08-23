@@ -13,12 +13,14 @@ import com.example.plaintext.ui.screens.list.ListView
 import com.example.plaintext.ui.screens.preferences.SettingsScreen
 import com.example.plaintext.ui.viewmodel.PreferencesViewModel
 import com.example.plaintext.utils.parcelableType
+import com.example.plaintext.ui.viewmodel.ListViewModel
 import kotlin.reflect.typeOf
 
 @Composable
 fun PlainTextApp(
     appState: JetcasterAppState = rememberJetcasterAppState(),
-    preferencesViewModel: PreferencesViewModel = hiltViewModel()
+    preferencesViewModel: PreferencesViewModel = hiltViewModel(),
+    listViewModel: ListViewModel = hiltViewModel()
 
 ) {
     NavHost(
@@ -48,8 +50,19 @@ fun PlainTextApp(
 
         composable<Screen.List> {
             ListView(
-                navigateToAdd = {},
-                navigateToEdit = {}
+                navigateToAdd = {
+                    appState.navigateToEditList(
+                        PasswordInfo(
+                            id = 0,
+                            name = "",
+                            login = "",
+                            password = "",
+                            notes = null
+                        )
+                    )
+                },
+                navigateToEdit = appState::navigateToEditList,
+                viewModel = listViewModel
             )
         }
 
@@ -59,8 +72,12 @@ fun PlainTextApp(
             val args = it.toRoute<Screen.EditList>()
             EditList(
                 args,
-                navigateBack = {},
-                savePassword = { password -> Unit }
+                navigateBack = {
+                    appState.navController.popBackStack()
+                },
+                savePassword = { password ->
+                    listViewModel.savePassword(password)
+                }
             )
         }
     }

@@ -42,7 +42,10 @@ data class EditListState(
 )
 
 fun isPasswordEmpty(password: PasswordInfo): Boolean {
-    return password.name.isEmpty() && password.login.isEmpty() && password.password.isEmpty() && password.notes.isEmpty()
+    return password.name.isEmpty() &&
+            password.login.isEmpty() &&
+            password.password.isEmpty() &&
+            password.notes.isNullOrEmpty()
 }
 
 @Composable
@@ -51,6 +54,94 @@ fun EditList(
     navigateBack: () -> Unit,
     savePassword: (password: PasswordInfo) -> Unit
 ) {
+    val password = args.password
+
+    val nomeState = rememberSaveable {
+        mutableStateOf(password.name)
+    }
+
+    val usuarioState = rememberSaveable {
+        mutableStateOf(password.login)
+    }
+
+    val senhaState = rememberSaveable {
+        mutableStateOf(password.password)
+    }
+
+    val notasState = rememberSaveable {
+        mutableStateOf(password.notes.orEmpty())
+    }
+
+    val titulo = if (isPasswordEmpty(password)) {
+        "Adicionar nova senha"
+    } else {
+        "Editar Senha"
+    }
+
+    Scaffold(
+        topBar = {
+            TopBarComponent()
+        }
+    ) { innerPadding ->
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(vertical = 20.dp)
+        ) {
+
+            Text(
+                text = titulo,
+                fontSize = 24.sp,
+                modifier = Modifier
+                    .padding(horizontal = 30.dp)
+                    .padding(bottom = 20.dp)
+            )
+
+            EditInput(
+                textInputLabel = "Nome",
+                textInputState = nomeState
+            )
+
+            EditInput(
+                textInputLabel = "Usuário",
+                textInputState = usuarioState
+            )
+
+            EditInput(
+                textInputLabel = "Senha",
+                textInputState = senhaState
+            )
+
+            EditInput(
+                textInputLabel = "Notas",
+                textInputState = notasState,
+                textInputHeight = 100
+            )
+
+            Button(
+                onClick = {
+                    savePassword(
+                        PasswordInfo(
+                            id = password.id,
+                            name = nomeState.value,
+                            login = usuarioState.value,
+                            password = senhaState.value,
+                            notes = notasState.value.ifBlank { null }
+                        )
+                    )
+
+                    navigateBack()
+                },
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(top = 10.dp)
+            ) {
+                Text("Salvar")
+            }
+        }
+    }
 
 }
 
@@ -63,7 +154,7 @@ fun EditInput(
 ) {
     val padding: Int = 30
 
-    var textState by rememberSaveable { textInputState }
+
 
     Row(
         modifier = Modifier
@@ -73,8 +164,8 @@ fun EditInput(
         horizontalArrangement = Arrangement.Center,
     ) {
         OutlinedTextField(
-            value = textState,
-            onValueChange = { textState = it },
+            value = textInputState.value,
+            onValueChange = { textInputState.value = it },
             label = { Text(textInputLabel) },
             modifier = Modifier
                 .height(textInputHeight.dp)
@@ -85,18 +176,25 @@ fun EditInput(
     Spacer(modifier = Modifier.height(10.dp))
 }
 
-@Preview(showBackground = true)
+
+
+@Preview(
+    name = "Editar Senha",
+    showBackground = true
+)
 @Composable
 fun EditListPreview() {
     EditList(
-        Screen.EditList(PasswordInfo(1, "Nome", "Usuário", "Senha", "Notas")),
+        args = Screen.EditList(
+            PasswordInfo(
+                id = 1,
+                name = "Google",
+                login = "usuario@gmail.com",
+                password = "123456",
+                notes = "Conta principal"
+            )
+        ),
         navigateBack = {},
         savePassword = {}
     )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun EditInputPreview() {
-    EditInput("Nome")
 }
