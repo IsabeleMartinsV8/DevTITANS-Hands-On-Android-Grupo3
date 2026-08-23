@@ -1,1 +1,12 @@
 android-studio/
+
+
+# Gradle
+PlainText/.gradle/
+PlainText/**/build/
+
+# Android Studio
+PlainText/.idea/
+
+# Configuração local
+PlainText/local.properties
