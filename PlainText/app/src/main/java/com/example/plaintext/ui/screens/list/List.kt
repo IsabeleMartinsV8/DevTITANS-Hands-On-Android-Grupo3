@@ -48,13 +48,16 @@ import com.example.plaintext.data.model.PasswordInfo
 fun ListView(
     navigateToAdd: () -> Unit,
     navigateToEdit: (password: PasswordInfo) -> Unit,
+    navigateToSettings: () -> Unit,
     viewModel: ListViewModel = hiltViewModel()
 ) {
     val listState = viewModel.listViewState
 
     Scaffold(
         topBar = {
-            TopBarComponent()
+            TopBarComponent(
+                navigateToSettings = navigateToSettings
+            )
         },
         floatingActionButton = {
             AddButton(

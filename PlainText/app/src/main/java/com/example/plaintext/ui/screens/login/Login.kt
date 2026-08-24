@@ -89,7 +89,7 @@ fun Login_screen(
     Scaffold(
         topBar = {
             TopBarComponent(
-                navigateToSettings = navigateToSettings
+                navigateToSettings = null
             )
         }
     ) { innerPadding ->

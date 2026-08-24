@@ -62,6 +62,7 @@ fun PlainTextApp(
                     )
                 },
                 navigateToEdit = appState::navigateToEditList,
+                navigateToSettings = appState::navigateToPreferences,
                 viewModel = listViewModel
             )
         }
