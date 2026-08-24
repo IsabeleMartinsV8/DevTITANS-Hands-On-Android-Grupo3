@@ -34,6 +34,16 @@ import com.example.plaintext.data.model.PasswordInfo
 import com.example.plaintext.ui.screens.Screen
 import com.example.plaintext.ui.screens.login.TopBarComponent
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import com.example.plaintext.ui.theme.PlainTextTheme
+
 data class EditListState(
     val nomeState: MutableState<String>,
     val usuarioState: MutableState<String>,
@@ -72,13 +82,22 @@ fun EditList(
         mutableStateOf(password.notes.orEmpty())
     }
 
-    val titulo = if (isPasswordEmpty(password)) {
+    val isNewPassword = isPasswordEmpty(password)
+
+    val titulo = if (isNewPassword) {
         "Adicionar nova senha"
     } else {
-        "Editar Senha"
+        "Editar senha"
+    }
+
+    val subtitulo = if (isNewPassword) {
+        "Cadastre uma nova credencial com segurança."
+    } else {
+        "Atualize as informações da credencial selecionada."
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopBarComponent()
         }
@@ -88,36 +107,60 @@ fun EditList(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(vertical = 20.dp)
+                .verticalScroll(rememberScrollState())
+                .padding(
+                    horizontal = 24.dp,
+                    vertical = 20.dp
+                )
         ) {
 
             Text(
                 text = titulo,
-                fontSize = 24.sp,
-                modifier = Modifier
-                    .padding(horizontal = 30.dp)
-                    .padding(bottom = 20.dp)
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+
+            Spacer(
+                modifier = Modifier.height(6.dp)
+            )
+
+            Text(
+                text = subtitulo,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Spacer(
+                modifier = Modifier.height(28.dp)
             )
 
             EditInput(
                 textInputLabel = "Nome",
+                placeholder = "Nome do serviço",
                 textInputState = nomeState
             )
 
             EditInput(
                 textInputLabel = "Usuário",
+                placeholder = "Seu usuário",
                 textInputState = usuarioState
             )
 
             EditInput(
                 textInputLabel = "Senha",
+                placeholder = "Sua senha",
                 textInputState = senhaState
             )
 
             EditInput(
                 textInputLabel = "Notas",
+                placeholder = "Informações adicionais",
                 textInputState = notasState,
-                textInputHeight = 100
+                textInputHeight = 110
+            )
+
+            Spacer(
+                modifier = Modifier.height(14.dp)
             )
 
             Button(
@@ -135,45 +178,96 @@ fun EditList(
                     navigateBack()
                 },
                 modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .padding(top = 10.dp)
+                    .fillMaxWidth()
+                    .height(58.dp),
+                shape = RoundedCornerShape(18.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                )
             ) {
-                Text("Salvar")
+
+
+
+                Text(
+                    text = "Salvar",
+                    style = MaterialTheme.typography.labelLarge
+                )
             }
         }
     }
-
 }
-
-
 @Composable
 fun EditInput(
     textInputLabel: String,
     textInputState: MutableState<String> = mutableStateOf(""),
-    textInputHeight: Int = 60
+    textInputHeight: Int = 64,
+    placeholder: String = ""
 ) {
-    val padding: Int = 30
-
-
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(textInputHeight.dp)
-            .padding(horizontal = padding.dp),
-        horizontalArrangement = Arrangement.Center,
+    Column(
+        modifier = Modifier.fillMaxWidth()
     ) {
-        OutlinedTextField(
-            value = textInputState.value,
-            onValueChange = { textInputState.value = it },
-            label = { Text(textInputLabel) },
-            modifier = Modifier
-                .height(textInputHeight.dp)
-                .fillMaxWidth()
+
+        Text(
+            text = textInputLabel,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onBackground
         )
 
+        Spacer(
+            modifier = Modifier.height(8.dp)
+        )
+
+        OutlinedTextField(
+            value = textInputState.value,
+            onValueChange = {
+                textInputState.value = it
+            },
+            placeholder = {
+                Text(
+                    text = placeholder,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(textInputHeight.dp),
+            singleLine = textInputLabel != "Notas",
+            shape = RoundedCornerShape(18.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor =
+                MaterialTheme.colorScheme.onSurface,
+
+                unfocusedTextColor =
+                MaterialTheme.colorScheme.onSurface,
+
+                focusedBorderColor =
+                MaterialTheme.colorScheme.primary,
+
+                unfocusedBorderColor =
+                MaterialTheme.colorScheme.outline,
+
+                cursorColor =
+                MaterialTheme.colorScheme.primary,
+
+                focusedContainerColor =
+                MaterialTheme.colorScheme.surface,
+
+                unfocusedContainerColor =
+                MaterialTheme.colorScheme.surface,
+
+                focusedPlaceholderColor =
+                MaterialTheme.colorScheme.onSurfaceVariant,
+
+                unfocusedPlaceholderColor =
+                MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        )
+
+        Spacer(
+            modifier = Modifier.height(18.dp)
+        )
     }
-    Spacer(modifier = Modifier.height(10.dp))
 }
 
 

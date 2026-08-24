@@ -54,6 +54,24 @@ import com.example.plaintext.R
 import com.example.plaintext.ui.viewmodel.PreferencesViewModel
 import android.widget.Toast
 
+//estilização
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.ui.graphics.Brush
+import com.example.plaintext.ui.theme.PlainTextTheme
+
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+
+import androidx.compose.material.icons.filled.Lock
+
+import androidx.compose.material.icons.filled.Person
+
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.TopAppBarDefaults
 
 data class LoginState(
     val preencher: Boolean,
@@ -138,24 +156,25 @@ fun LoginContent(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(0xFF231107)),
+            .background(MaterialTheme.colorScheme.background)
+            .padding(horizontal = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
         LoginHeader()
 
         Spacer(
-            modifier = Modifier.height(44.dp)
+            modifier = Modifier.height(30.dp)
         )
 
         Text(
             text = "Digite suas credenciais para continuar",
-            color = Color(0xFFF5E9E2),
-            fontSize = 16.sp
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         Spacer(
-            modifier = Modifier.height(16.dp)
+            modifier = Modifier.height(28.dp)
         )
 
         InputBox(
@@ -163,10 +182,19 @@ fun LoginContent(
             value = state.login,
             onValueChange = onLoginChange
         )
+
+        Spacer(
+            modifier = Modifier.height(14.dp)
+        )
+
         InputBox(
             label = "Senha:",
             value = state.password,
             onValueChange = onPasswordChange
+        )
+
+        Spacer(
+            modifier = Modifier.height(6.dp)
         )
 
         CheckBoxInput(
@@ -175,12 +203,23 @@ fun LoginContent(
         )
 
         Spacer(
-            modifier = Modifier.height(16.dp)
+            modifier = Modifier.height(28.dp)
         )
 
         Button(
             onClick = onSubmit,
-            enabled = state.buttonEnabled
+            enabled = state.buttonEnabled,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(58.dp),
+            shape = RoundedCornerShape(18.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = Color.White,
+                disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+
+            )
         ) {
             Icon(
                 imageVector = Icons.Default.Send,
@@ -188,10 +227,13 @@ fun LoginContent(
             )
 
             Spacer(
-                modifier = Modifier.width(8.dp)
+                modifier = Modifier.width(10.dp)
             )
 
-            Text("Enviar")
+            Text(
+                text = "Entrar",
+                style = MaterialTheme.typography.labelLarge
+            )
         }
     }
 }
@@ -206,27 +248,69 @@ fun LoginHeader() {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(115.dp)
-            .background(Color(0xFF93C12D))
-            .padding(horizontal = 32.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center
+            .height(170.dp)
+            .background(
+                brush = Brush.horizontalGradient(
+                    colors = listOf(
+                        Color(0xFF39226F),
+                        Color(0xFF171735),
+                        Color(0xFF622A91)
+                    )
+                ),
+                shape = RoundedCornerShape(24.dp)
+            )
+            .border(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f),
+                shape = RoundedCornerShape(24.dp)
+            )
+            .padding(horizontal = 24.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
 
-        GifImage()
+        Box(
+            modifier = Modifier
+                .size(90.dp)
+                .background(
+                    color = Color.White.copy(alpha = 0.08f),
+                    shape = RoundedCornerShape(24.dp)
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Default.Lock,
+                contentDescription = "Cadeado",
+                tint = Color.White,
+                modifier = Modifier.size(50.dp)
+            )
+        }
 
         Spacer(
-            modifier = Modifier.width(24.dp)
+            modifier = Modifier.width(22.dp)
         )
 
-        Text(
-            text = "O best Keep keys já visto na life",
-            color = Color.White,
-            fontSize = 18.sp
-        )
+        Column(
+            modifier = Modifier.weight(1f)
+        ) {
+
+            Text(
+                text = "O best Keep keys\njá visto na life",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+
+            Spacer(
+                modifier = Modifier.height(8.dp)
+            )
+
+            Text(
+                text = "Proteja o que é importante.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
 }
-
 
 /*
  * Campo de entrada
@@ -237,38 +321,67 @@ fun InputBox(
     label: String,
     value: String,
     onValueChange: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isPassword: Boolean = false
 ) {
-
-
-    Row(
-        modifier = modifier
-            .widthIn(max = 330.dp)
-            .padding(vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically
+    Column(
+        modifier = modifier.fillMaxWidth()
     ) {
 
         Text(
             text = label,
-            color = Color(0xFFF5E9E2),
-            modifier = Modifier.width(65.dp)
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onBackground
         )
 
         Spacer(
-            modifier = Modifier.width(8.dp)
+            modifier = Modifier.height(8.dp)
         )
 
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(64.dp),
+            placeholder = {
+                Text(
+                    text = if (isPassword) {
+                        "Sua senha"
+                    } else {
+                        "Sua senha"
+                    }
+                )
+            },
+            leadingIcon = {
+                Icon(
+                    imageVector = if (isPassword) {
+                        Icons.Default.Lock
+                    } else {
+                        Icons.Default.Person
+                    },
+                    contentDescription = null
+                )
+            },
             singleLine = true,
+            shape = RoundedCornerShape(18.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = Color(0xFFF5E9E2),
-                unfocusedTextColor = Color(0xFFF5E9E2),
-                focusedBorderColor = Color(0xFFFFB58D),
-                unfocusedBorderColor = Color.Gray,
-                cursorColor = Color(0xFFFFB58D)
+                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+
+                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+
+                focusedLeadingIconColor = MaterialTheme.colorScheme.primary,
+                unfocusedLeadingIconColor = MaterialTheme.colorScheme.primary,
+
+                focusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
+
+                cursorColor = MaterialTheme.colorScheme.primary,
+
+                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface
             )
         )
     }
@@ -286,7 +399,7 @@ fun CheckBoxInput(
 ) {
     Row(
         modifier = Modifier
-            .widthIn(max = 280.dp)
+            .fillMaxWidth()
             .clickable {
                 onCheckedChange(!checked)
             },
@@ -295,16 +408,22 @@ fun CheckBoxInput(
 
         Checkbox(
             checked = checked,
-            onCheckedChange = onCheckedChange
+            onCheckedChange = onCheckedChange,
+            colors = CheckboxDefaults.colors(
+                checkedColor = MaterialTheme.colorScheme.primary,
+                uncheckedColor = MaterialTheme.colorScheme.primary,
+                checkmarkColor = Color.White
+            )
         )
 
         Spacer(
-            modifier = Modifier.width(8.dp)
+            modifier = Modifier.width(6.dp)
         )
 
         Text(
             text = "Salvar informações de login",
-            color = Color(0xFFF5E9E2)
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
@@ -389,12 +508,30 @@ fun TopBarComponent(
 
     TopAppBar(
         title = {
-            Text("PlainText")
+            Row {
+                Text(
+                    text = "Plain",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+
+                Text(
+                    text = "Text",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
         },
+
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = MaterialTheme.colorScheme.background,
+            titleContentColor = MaterialTheme.colorScheme.onBackground,
+            actionIconContentColor = MaterialTheme.colorScheme.primary
+        ),
+
         actions = {
-            if (
-                navigateToSettings != null
-            ) {
+            if (navigateToSettings != null) {
+
                 IconButton(
                     onClick = {
                         expanded = true
@@ -402,7 +539,8 @@ fun TopBarComponent(
                 ) {
                     Icon(
                         imageVector = Icons.Default.MoreVert,
-                        contentDescription = "Menu"
+                        contentDescription = "Menu",
+                        tint = MaterialTheme.colorScheme.primary
                     )
                 }
 
@@ -415,24 +553,42 @@ fun TopBarComponent(
 
                     DropdownMenuItem(
                         text = {
-                            Text("Configurações")
+                            Text(
+                                text = "Configurações",
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
                         },
                         onClick = {
                             navigateToSettings()
                             expanded = false
                         },
-                        modifier = Modifier.padding(8.dp)
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Settings,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
                     )
 
                     DropdownMenuItem(
                         text = {
-                            Text("Sobre")
+                            Text(
+                                text = "Sobre",
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
                         },
                         onClick = {
                             shouldShowDialog.value = true
                             expanded = false
                         },
-                        modifier = Modifier.padding(8.dp)
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Info,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
                     )
                 }
             }
@@ -454,19 +610,38 @@ fun MyAlertDialog(
             onDismissRequest = {
                 shouldShowDialog.value = false
             },
+
+            containerColor = MaterialTheme.colorScheme.surface,
+
+            icon = {
+                Icon(
+                    imageVector = Icons.Default.Lock,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            },
+
             title = {
-                Text("Sobre")
+                Text(
+                    text = "Sobre",
+                    color = MaterialTheme.colorScheme.onSurface
+                )
             },
+
             text = {
-                Text("PlainText Password Manager v1.0")
+                Text(
+                    text = "PlainText Password Manager v1.0",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             },
+
             confirmButton = {
                 Button(
                     onClick = {
                         shouldShowDialog.value = false
                     }
                 ) {
-                    Text("Ok")
+                    Text("OK")
                 }
             }
         )
@@ -484,7 +659,10 @@ fun MyAlertDialog(
 )
 @Composable
 fun PreviewUI() {
-    MaterialTheme {
+    PlainTextTheme(
+        darkTheme = true,
+        dynamicColor = false
+    ) {
         Scaffold(
             topBar = {
                 TopBarComponent()
@@ -492,7 +670,12 @@ fun PreviewUI() {
         ) { innerPadding ->
 
             LoginContent(
-                state = LoginViewState(),
+                state = LoginViewState(
+                    login = "",
+                    password = "",
+                    saveLogin = false,
+                    buttonEnabled = false
+                ),
                 onLoginChange = {},
                 onPasswordChange = {},
                 onSaveLoginChange = {},
