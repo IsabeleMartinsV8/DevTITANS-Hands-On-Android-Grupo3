@@ -13,32 +13,41 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.plaintext.data.model.PasswordInfo
 import com.example.plaintext.ui.screens.login.TopBarComponent
+import com.example.plaintext.ui.viewmodel.ListViewModel
 
-// TODO: modelo e dados temporários, só para construir a UI. Serão
-// substituídos por Password/PasswordInfo (Room) no commit
-// "6 - Banco de dados das Senhas".
-data class FakePasswordInfo(val id: Int, val name: String, val login: String)
-
-private fun fakePasswords() = listOf(
-    FakePasswordInfo(1, "Gmail", "natalia@gmail.com"),
-    FakePasswordInfo(2, "GitHub", "natalia.dev"),
-    FakePasswordInfo(3, "Netflix", "natalia@gmail.com"),
-)
-
+// TODO: navegação para Configurações e para a tela de edição entram no
+// commit "6.2 - List Navegação" (junto com o FloatingActionButton).
 @Composable
-fun ListView() {
-    val passwords = remember { fakePasswords() }
+fun ListView(viewModel: ListViewModel = hiltViewModel()) {
+    val state = viewModel.listViewState
     Scaffold(topBar = { TopBarComponent() }) { padding ->
-        LazyColumn(modifier = Modifier.fillMaxSize().padding(padding)) {
-            items(passwords, key = { it.id }) { password ->
-                PasswordListItem(password)
+        when {
+            !state.isCollected -> LoadingScreen(Modifier.padding(padding))
+            state.passwordList.isEmpty() -> EmptyScreen(Modifier.padding(padding))
+            else -> LazyColumn(modifier = Modifier.fillMaxSize().padding(padding)) {
+                items(state.passwordList, key = { it.id }) { password ->
+                    PasswordListItem(password)
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun EmptyScreen(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.fillMaxSize().padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text("Nenhuma senha cadastrada")
+        Text("Use o botão + para adicionar a primeira.")
     }
 }
 
@@ -52,7 +61,7 @@ fun LoadingScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun PasswordListItem(password: FakePasswordInfo) {
+private fun PasswordListItem(password: PasswordInfo) {
     Column(
         modifier = Modifier.fillMaxWidth().clickable { }.padding(16.dp)
     ) {
