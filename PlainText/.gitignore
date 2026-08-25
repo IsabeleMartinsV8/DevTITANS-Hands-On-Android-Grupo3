@@ -1,0 +1,25 @@
+# Build
+*.iml
+.gradle/
+/build
+/app/build
+/captures
+.externalNativeBuild
+.cxx
+*.apk
+*.ap_
+*.aab
+
+# Local config (contém caminho do SDK da sua máquina - nunca deve ir pro git)
+local.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iws
+*.ipr
+
+# Kotlin compiler daemon cache
+.kotlin/
+
+# OS
+.DS_Store
