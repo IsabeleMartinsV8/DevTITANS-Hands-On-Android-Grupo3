@@ -19,6 +19,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,10 +34,18 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.plaintext.ui.viewmodel.PreferencesViewModel
 
 @Composable
-fun Login_screen(viewModel: PreferencesViewModel = hiltViewModel()) {
+fun Login_screen(
+    navigateToList: () -> Unit,
+    viewModel: PreferencesViewModel = hiltViewModel()
+) {
+    val preferences = viewModel.preferencesState
     var login by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
     var showError by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(preferences.login, preferences.preencher) {
+        if (preferences.preencher && login.isBlank()) login = preferences.login
+    }
 
     Scaffold(topBar = { TopBarComponent() }) { padding ->
         Column(
@@ -63,7 +72,8 @@ fun Login_screen(viewModel: PreferencesViewModel = hiltViewModel()) {
             if (showError) Text("Login ou senha inválidos", modifier = Modifier.padding(top = 8.dp))
             Button(
                 onClick = {
-                    showError = !viewModel.checkCredentials(login, password)
+                    if (viewModel.checkCredentials(login, password)) navigateToList()
+                    else showError = true
                 },
                 enabled = login.isNotBlank() && password.isNotBlank(),
                 modifier = Modifier.fillMaxWidth().padding(top = 20.dp)
