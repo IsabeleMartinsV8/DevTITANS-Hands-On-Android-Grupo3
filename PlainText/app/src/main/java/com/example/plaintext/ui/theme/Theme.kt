@@ -12,32 +12,36 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = PlainOrange,
+    onPrimary = Color(0xFF3A2416),
+    secondary = PlainGreen,
+    onSecondary = Color(0xFF1A2400),
+    tertiary = PlainGreenDark,
+    background = PlainDarkBackground,
+    surface = PlainDarkSurface,
+    onBackground = PlainOnDark,
+    onSurface = PlainOnDark,
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
+    primary = PlainOrangeDark,
+    onPrimary = Color.White,
+    secondary = PlainGreen,
+    onSecondary = Color.White,
+    tertiary = PlainGreenDark,
     background = Color(0xFFFFFBFE),
     surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
     onBackground = Color(0xFF1C1B1F),
     onSurface = Color(0xFF1C1B1F),
-    */
 )
 
 @Composable
 fun PlainTextTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    // Desligamos as cores dinâmicas (Material You) por padrão: assim o app
+    // mantém a identidade visual do PlainText (verde + laranja dos slides)
+    // em qualquer aparelho, em vez de variar com o papel de parede do usuário.
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
