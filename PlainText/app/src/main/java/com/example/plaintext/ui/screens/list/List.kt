@@ -21,12 +21,15 @@ import com.example.plaintext.data.model.PasswordInfo
 import com.example.plaintext.ui.screens.login.TopBarComponent
 import com.example.plaintext.ui.viewmodel.ListViewModel
 
-// TODO: navegação para Configurações e para a tela de edição entram no
-// commit "6.2 - List Navegação" (junto com o FloatingActionButton).
+// TODO: navegação para a tela de edição (e o FloatingActionButton para
+// criar senha) entram no commit "7.1 - EditList Navegação".
 @Composable
-fun ListView(viewModel: ListViewModel = hiltViewModel()) {
+fun ListView(
+    navigateToSettings: () -> Unit,
+    viewModel: ListViewModel = hiltViewModel()
+) {
     val state = viewModel.listViewState
-    Scaffold(topBar = { TopBarComponent() }) { padding ->
+    Scaffold(topBar = { TopBarComponent(navigateToSettings) }) { padding ->
         when {
             !state.isCollected -> LoadingScreen(Modifier.padding(padding))
             state.passwordList.isEmpty() -> EmptyScreen(Modifier.padding(padding))

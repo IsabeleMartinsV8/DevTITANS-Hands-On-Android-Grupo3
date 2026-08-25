@@ -1,10 +1,10 @@
 package com.example.plaintext.ui.screens
 
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.example.plaintext.ui.screens.list.ListView
 import com.example.plaintext.ui.screens.login.Login_screen
 import com.example.plaintext.ui.screens.preferences.SettingsScreen
 import com.example.plaintext.ui.viewmodel.PreferencesViewModel
@@ -29,9 +29,9 @@ fun PlainTextApp(appState: JetcasterAppState = rememberJetcasterAppState()) {
             SettingsScreen(viewModel = preferencesViewModel)
         }
         composable<Screen.List> {
-            // TODO: tela provisória. Será substituída pela ListView real
-            // no commit "6.2 - List Navegação".
-            Text("Login realizado com sucesso!")
+            ListView(
+                navigateToSettings = { navController.navigate(Screen.Preferences) }
+            )
         }
     }
 }
