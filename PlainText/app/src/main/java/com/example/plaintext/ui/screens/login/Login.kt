@@ -20,14 +20,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-
-// TODO: por enquanto a validação é local (hardcoded). O ViewModel de
-// autenticação entra no próximo commit (2.2 - LoginScreenViewModel).
-private const val HARDCODED_LOGIN = "devtitans"
-private const val HARDCODED_PASSWORD = "123"
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.plaintext.ui.viewmodel.PreferencesViewModel
 
 @Composable
-fun Login_screen() {
+fun Login_screen(viewModel: PreferencesViewModel = hiltViewModel()) {
     var login by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
     var showError by rememberSaveable { mutableStateOf(false) }
@@ -57,7 +54,7 @@ fun Login_screen() {
             if (showError) Text("Login ou senha inválidos", modifier = Modifier.padding(top = 8.dp))
             Button(
                 onClick = {
-                    showError = !(login == HARDCODED_LOGIN && password == HARDCODED_PASSWORD)
+                    showError = !viewModel.checkCredentials(login, password)
                 },
                 enabled = login.isNotBlank() && password.isNotBlank(),
                 modifier = Modifier.fillMaxWidth().padding(top = 20.dp)
