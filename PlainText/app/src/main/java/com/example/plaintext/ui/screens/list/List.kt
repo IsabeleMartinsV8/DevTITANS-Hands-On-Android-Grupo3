@@ -7,11 +7,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -75,10 +79,29 @@ fun LoadingScreen(modifier: Modifier = Modifier) {
 
 @Composable
 private fun PasswordListItem(password: PasswordInfo, navigateToEdit: (PasswordInfo) -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxWidth().clickable { navigateToEdit(password) }.padding(16.dp)
-    ) {
-        Text(password.name, style = MaterialTheme.typography.titleMedium)
-        Text(password.login, style = MaterialTheme.typography.bodyMedium)
+    Column {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { navigateToEdit(password) }
+                .padding(horizontal = 20.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Default.Lock,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.size(36.dp)
+            )
+            Column(modifier = Modifier.weight(1f).padding(start = 16.dp)) {
+                Text(password.name, style = MaterialTheme.typography.titleMedium)
+                Text(password.login, style = MaterialTheme.typography.bodyMedium)
+            }
+            Icon(
+                imageVector = Icons.Default.KeyboardArrowRight,
+                contentDescription = null
+            )
+        }
+        HorizontalDivider()
     }
 }
