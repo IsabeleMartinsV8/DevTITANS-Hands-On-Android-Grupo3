@@ -9,6 +9,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -21,21 +25,27 @@ import com.example.plaintext.data.model.PasswordInfo
 import com.example.plaintext.ui.screens.login.TopBarComponent
 import com.example.plaintext.ui.viewmodel.ListViewModel
 
-// TODO: navegação para a tela de edição (e o FloatingActionButton para
-// criar senha) entram no commit "7.1 - EditList Navegação".
 @Composable
 fun ListView(
     navigateToSettings: () -> Unit,
+    navigateToEdit: (PasswordInfo) -> Unit,
     viewModel: ListViewModel = hiltViewModel()
 ) {
     val state = viewModel.listViewState
-    Scaffold(topBar = { TopBarComponent(navigateToSettings) }) { padding ->
+    Scaffold(
+        topBar = { TopBarComponent(navigateToSettings) },
+        floatingActionButton = {
+            FloatingActionButton(onClick = { navigateToEdit(PasswordInfo()) }) {
+                Icon(Icons.Default.Add, contentDescription = "Adicionar senha")
+            }
+        }
+    ) { padding ->
         when {
             !state.isCollected -> LoadingScreen(Modifier.padding(padding))
             state.passwordList.isEmpty() -> EmptyScreen(Modifier.padding(padding))
             else -> LazyColumn(modifier = Modifier.fillMaxSize().padding(padding)) {
                 items(state.passwordList, key = { it.id }) { password ->
-                    PasswordListItem(password)
+                    PasswordListItem(password, navigateToEdit)
                 }
             }
         }
@@ -64,9 +74,9 @@ fun LoadingScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun PasswordListItem(password: PasswordInfo) {
+private fun PasswordListItem(password: PasswordInfo, navigateToEdit: (PasswordInfo) -> Unit) {
     Column(
-        modifier = Modifier.fillMaxWidth().clickable { }.padding(16.dp)
+        modifier = Modifier.fillMaxWidth().clickable { navigateToEdit(password) }.padding(16.dp)
     ) {
         Text(password.name, style = MaterialTheme.typography.titleMedium)
         Text(password.login, style = MaterialTheme.typography.bodyMedium)

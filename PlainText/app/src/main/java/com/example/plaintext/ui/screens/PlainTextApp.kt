@@ -4,10 +4,16 @@ import androidx.compose.runtime.Composable
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.toRoute
+import com.example.plaintext.data.model.PasswordInfo
+import com.example.plaintext.ui.screens.editList.EditList
 import com.example.plaintext.ui.screens.list.ListView
 import com.example.plaintext.ui.screens.login.Login_screen
 import com.example.plaintext.ui.screens.preferences.SettingsScreen
+import com.example.plaintext.ui.viewmodel.ListViewModel
 import com.example.plaintext.ui.viewmodel.PreferencesViewModel
+import com.example.plaintext.utils.parcelableType
+import kotlin.reflect.typeOf
 
 @Composable
 fun PlainTextApp(appState: JetcasterAppState = rememberJetcasterAppState()) {
@@ -30,7 +36,20 @@ fun PlainTextApp(appState: JetcasterAppState = rememberJetcasterAppState()) {
         }
         composable<Screen.List> {
             ListView(
-                navigateToSettings = { navController.navigate(Screen.Preferences) }
+                navigateToSettings = { navController.navigate(Screen.Preferences) },
+                navigateToEdit = { navController.navigate(Screen.EditList(it)) }
+            )
+        }
+        composable<Screen.EditList>(
+            typeMap = mapOf(typeOf<PasswordInfo>() to parcelableType<PasswordInfo>())
+        ) { entry ->
+            val args = entry.toRoute<Screen.EditList>()
+            val listViewModel: ListViewModel = hiltViewModel()
+            EditList(
+                args = args,
+                navigateBack = { navController.popBackStack() },
+                savePassword = listViewModel::savePassword,
+                deletePassword = listViewModel::deletePassword
             )
         }
     }

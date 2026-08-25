@@ -22,18 +22,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.plaintext.data.model.PasswordInfo
+import com.example.plaintext.ui.screens.Screen
 import com.example.plaintext.ui.screens.login.TopBarComponent
 
-// TODO: por enquanto recebe o PasswordInfo direto como parâmetro. No
-// commit "7.1 - EditList Navegação" isso passa a vir de Screen.EditList
-// (argumento Parcelable da rota).
 @Composable
 fun EditList(
-    original: PasswordInfo,
+    args: Screen.EditList,
     navigateBack: () -> Unit,
     savePassword: (PasswordInfo) -> Unit,
     deletePassword: (PasswordInfo) -> Unit
 ) {
+    val original = args.password
     var name by rememberSaveable { mutableStateOf(original.name) }
     var login by rememberSaveable { mutableStateOf(original.login) }
     var password by rememberSaveable { mutableStateOf(original.password) }

@@ -6,11 +6,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import com.example.plaintext.data.model.PasswordInfo
 import kotlinx.serialization.Serializable
 
-// TODO: Screen.EditList (com o argumento Parcelable PasswordInfo) será
-// adicionado no commit "7.1 - EditList Navegação", quando o modelo de
-// dados já existir.
 @Serializable
 sealed class Screen() {
 
@@ -22,6 +20,11 @@ sealed class Screen() {
 
     @Serializable
     object List;
+
+    @Serializable
+    data class EditList(
+        val password: PasswordInfo
+    );
 }
 
 @Composable
