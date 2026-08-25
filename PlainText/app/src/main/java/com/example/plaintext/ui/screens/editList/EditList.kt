@@ -1,5 +1,6 @@
 package com.example.plaintext.ui.screens.editList
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -7,8 +8,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -58,36 +61,54 @@ fun EditList(
     }
 
     Scaffold(topBar = { TopBarComponent() }) { padding ->
-        Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(20.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Text(if (original.id == 0) "Nova senha" else "Editar senha")
-            OutlinedTextField(name, { name = it }, label = { Text("Nome") }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(login, { login = it }, label = { Text("Usuário ou e-mail") }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(
-                password, { password = it }, label = { Text("Senha") },
-                visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth()
+        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+
+            // Faixa colorida com o título da tela, igual ao design original dos slides
+            Text(
+                text = if (original.id == 0) "Nova senha" else "Editar senha",
+                color = MaterialTheme.colorScheme.onSecondary,
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.secondary)
+                    .padding(20.dp)
             )
-            OutlinedTextField(
-                notes, { notes = it }, label = { Text("Notas") }, minLines = 3,
-                modifier = Modifier.fillMaxWidth()
-            )
-            Button(
-                onClick = {
-                    savePassword(PasswordInfo(original.id, name.trim(), login.trim(), password, notes.trim()))
-                    navigateBack()
-                },
-                enabled = name.isNotBlank() && login.isNotBlank() && password.isNotBlank(),
-                modifier = Modifier.fillMaxWidth()
-            ) { Text("Salvar") }
-            Button(onClick = navigateBack, modifier = Modifier.fillMaxWidth()) { Text("Cancelar") }
-            if (original.id != 0) {
-                TextButton(
-                    onClick = { showDeleteConfirmation = true },
+
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(20.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                OutlinedTextField(name, { name = it }, label = { Text("Nome") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(login, { login = it }, label = { Text("Usuário") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(
+                    password, { password = it }, label = { Text("Senha") },
+                    visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    notes, { notes = it }, label = { Text("Notas") }, minLines = 3,
                     modifier = Modifier.fillMaxWidth()
-                ) { Text("Excluir senha") }
+                )
+
+                Button(
+                    onClick = {
+                        savePassword(PasswordInfo(original.id, name.trim(), login.trim(), password, notes.trim()))
+                        navigateBack()
+                    },
+                    enabled = name.isNotBlank() && login.isNotBlank() && password.isNotBlank(),
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("Salvar") }
+
+                OutlinedButton(onClick = navigateBack, modifier = Modifier.fillMaxWidth()) { Text("Cancelar") }
+
+                if (original.id != 0) {
+                    TextButton(
+                        onClick = { showDeleteConfirmation = true },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Excluir senha") }
+                }
             }
         }
     }
