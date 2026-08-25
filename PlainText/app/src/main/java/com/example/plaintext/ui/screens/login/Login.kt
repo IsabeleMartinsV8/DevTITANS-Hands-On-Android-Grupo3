@@ -104,20 +104,23 @@ fun TopBarComponent(navigateToSettings: (() -> Unit)? = null) {
     TopAppBar(
         title = { Text("PlainText") },
         actions = {
-            if (navigateToSettings != null) {
+            // O menu agora aparece em todas as telas que usam TopBarComponent
+            // (antes só aparecia quando navigateToSettings era passado, então
+            // sumia na tela de Login)
             IconButton(onClick = { expanded = true }) {
                 Icon(Icons.Default.MoreVert, contentDescription = "Abrir menu")
             }
             DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                DropdownMenuItem(
-                    text = { Text("Configurações") },
-                    onClick = { expanded = false; navigateToSettings() }
-                )
+                if (navigateToSettings != null) {
+                    DropdownMenuItem(
+                        text = { Text("Configurações") },
+                        onClick = { expanded = false; navigateToSettings() }
+                    )
+                }
                 DropdownMenuItem(
                     text = { Text("Sobre") },
                     onClick = { expanded = false; shouldShowDialog.value = true }
                 )
-            }
             }
         }
     )
