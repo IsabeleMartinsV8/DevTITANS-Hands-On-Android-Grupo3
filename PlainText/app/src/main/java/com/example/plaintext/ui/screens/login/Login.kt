@@ -94,9 +94,6 @@ fun MyAlertDialog(shouldShowDialog: MutableState<Boolean>) {
     }
 }
 
-// TODO: navigateToSettings ainda não está ligado a uma rota real de
-// navegação. Isso acontece no commit "4 - Autenticação", quando o
-// NavHost é criado.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TopBarComponent(navigateToSettings: (() -> Unit)? = null) {
